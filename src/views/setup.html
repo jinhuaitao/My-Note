@@ -3,58 +3,106 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
 <title>初始化 · {{SITE_TITLE}}</title>
 {{FAVICON}}
 <style>
   :root{
-    --bg:#08080c; --panel:rgba(22,22,30,.72); --border:rgba(255,255,255,.09);
-    --text:#e8e8f0; --dim:#9a9aae; --mute:#63637a; --accent:#7c5cff;
+    --bg:#08080c; --panel:rgba(22,22,30,.74); --panel-2:rgba(255,255,255,.035);
+    --border:rgba(255,255,255,.09); --border-strong:rgba(255,255,255,.17);
+    --text:#e8e8f0; --dim:#9a9aae; --mute:#63637a;
+    --accent:#7c5cff; --ok:#34d399; --warn:#fbbf24; --danger:#f87171;
   }
   *{box-sizing:border-box}
   body{
     margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;
     background:var(--bg);color:var(--text);
     background-image:
-      radial-gradient(900px 520px at 50% -10%, rgba(124,92,255,.22), transparent 62%),
-      radial-gradient(700px 420px at 90% 100%, rgba(34,211,238,.10), transparent 60%);
+      radial-gradient(900px 520px at 50% -10%, rgba(124,92,255,.24), transparent 62%),
+      radial-gradient(700px 420px at 92% 104%, rgba(34,211,238,.10), transparent 60%);
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;
   }
   .card{
-    width:100%;max-width:400px;padding:38px 34px 30px;
-    background:var(--panel);border:1px solid var(--border);border-radius:20px;
-    backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
-    box-shadow:0 24px 60px rgba(0,0,0,.55);
+    position:relative;width:100%;max-width:420px;padding:36px 34px 28px;
+    background:var(--panel);border:1px solid var(--border);border-radius:22px;
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    box-shadow:0 28px 70px rgba(0,0,0,.58), inset 0 1px 0 rgba(255,255,255,.05);
+    overflow:hidden;
   }
-  .brand{display:flex;align-items:center;gap:12px;margin-bottom:24px}
+  .card::before{
+    content:"";position:absolute;inset:0 0 auto;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(124,92,255,.75),rgba(34,211,238,.45),transparent);
+  }
+  .brand{display:flex;align-items:center;gap:12px;margin-bottom:22px}
   .brand-mark{
-    width:42px;height:42px;border-radius:13px;flex:none;display:flex;align-items:center;justify-content:center;
-    background:linear-gradient(135deg,#7c5cff,#4b32c3);box-shadow:0 8px 20px rgba(124,92,255,.35);color:#fff;
+    width:44px;height:44px;border-radius:13px;flex:none;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,#7c5cff,#4b32c3);box-shadow:0 10px 24px rgba(124,92,255,.38);color:#fff;
   }
-  .brand-text h1{font-size:16px;margin:0;font-weight:600}
-  .brand-text p{margin:3px 0 0;font-size:12px;color:var(--mute)}
-  label{display:block;font-size:12px;color:var(--dim);margin:0 0 7px}
-  .field{margin-bottom:15px}
+  .brand-text h1{font-size:16px;margin:0;font-weight:650}
+  .brand-text p{margin:4px 0 0;font-size:12px;color:var(--mute)}
+  .steps{display:flex;gap:6px;margin:0 0 22px}
+  .steps span{height:3px;flex:1;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;position:relative}
+  .steps span.on{background:linear-gradient(90deg,#7c5cff,#22d3ee)}
+  label{display:block;font-size:12px;color:var(--dim);margin:0 0 7px;font-weight:500}
+  .field{margin-bottom:14px}
+  .control{position:relative}
   input{
     width:100%;padding:12px 14px;border-radius:11px;font-size:14px;font-family:inherit;
     background:rgba(255,255,255,.05);border:1px solid var(--border);color:#fff;outline:none;
     transition:border-color .18s ease, background .18s ease, box-shadow .18s ease;
   }
-  input:focus{border-color:var(--accent);background:rgba(255,255,255,.08);box-shadow:0 0 0 3px rgba(124,92,255,.14)}
-  .btn{
-    width:100%;margin-top:6px;padding:13px;border-radius:11px;border:none;cursor:pointer;
-    background:linear-gradient(135deg,#7c5cff,#6d4bf0);color:#fff;font-size:14px;font-weight:600;
-    font-family:inherit;transition:transform .18s ease, box-shadow .18s ease, opacity .18s ease;
+  input::placeholder{color:#55556b}
+  input:focus{border-color:var(--accent);background:rgba(255,255,255,.08);box-shadow:0 0 0 3px rgba(124,92,255,.15)}
+  input.has-eye{padding-right:44px}
+  input.invalid{border-color:rgba(248,113,113,.55)}
+  input.valid{border-color:rgba(52,211,153,.45)}
+  .eye{
+    position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;
+    display:flex;align-items:center;justify-content:center;border:none;background:transparent;
+    color:var(--mute);cursor:pointer;border-radius:9px;transition:color .16s ease, background .16s ease;
   }
-  .btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 10px 26px rgba(124,92,255,.36)}
-  .btn:disabled{opacity:.6;cursor:default}
+  .eye:hover{color:var(--text);background:rgba(255,255,255,.07)}
+  .meter{display:flex;gap:5px;margin-top:9px}
+  .meter i{height:3px;flex:1;border-radius:3px;background:rgba(255,255,255,.09);transition:background .2s ease}
+  .meter i.on-weak{background:var(--danger)}
+  .meter i.on-mid{background:var(--warn)}
+  .meter i.on-strong{background:var(--ok)}
+  .strength{display:flex;justify-content:space-between;margin-top:6px;font-size:11px;color:var(--mute)}
+  .strength b{font-weight:500}
+  .req{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:11.5px;color:var(--mute)}
+  .req li{display:flex;align-items:center;gap:6px;transition:color .18s ease}
+  .req li::before{content:"";width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.18);flex:none;transition:background .18s ease}
+  .req li.ok{color:#6ee7b7}
+  .req li.ok::before{background:var(--ok);box-shadow:0 0 0 3px rgba(52,211,153,.12)}
+  .btn{
+    width:100%;margin-top:8px;padding:13px;border-radius:11px;border:none;cursor:pointer;
+    background:linear-gradient(135deg,#7c5cff,#6d4bf0);color:#fff;font-size:14px;font-weight:600;
+    font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px;
+    transition:transform .18s ease, box-shadow .18s ease, opacity .18s ease;
+  }
+  .btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 12px 28px rgba(124,92,255,.38)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .spinner{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .7s linear infinite;display:none}
+  .btn.loading .spinner{display:block}
+  @keyframes spin{to{transform:rotate(360deg)}}
   .alert{
-    margin-bottom:16px;padding:11px 14px;border-radius:11px;font-size:12.5px;line-height:1.6;
+    margin-bottom:14px;padding:11px 14px;border-radius:11px;font-size:12.5px;line-height:1.6;
     background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.28);color:#fca5a5;display:none;
   }
-  .alert.show{display:block}
-  .tips{margin-top:20px;padding:14px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--border)}
-  .tips h2{font-size:12px;margin:0 0 8px;color:var(--dim);font-weight:600}
-  .tips ul{margin:0;padding-left:16px;font-size:12px;line-height:1.85;color:var(--mute)}
+  .alert.show{display:block;animation:pop .2s ease}
+  @keyframes pop{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+  .tips{margin-top:20px;padding:14px 15px;border-radius:13px;background:var(--panel-2);border:1px solid var(--border)}
+  .tips h2{font-size:12px;margin:0 0 9px;color:var(--dim);font-weight:600;display:flex;align-items:center;gap:7px}
+  .tips ul{margin:0;padding:0;list-style:none;font-size:12px;line-height:1.5;color:var(--mute)}
+  .tips li{display:flex;gap:8px;padding:4px 0}
+  .tips li::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--accent);margin-top:7px;flex:none;opacity:.7}
+  .foot{margin-top:18px;text-align:center;font-size:11px;color:#4c4c60}
+  @media (max-width:420px){
+    body{padding:14px}
+    .card{padding:30px 22px 22px;border-radius:18px}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -67,58 +115,149 @@
       </div>
       <div class="brand-text">
         <h1>初始化 {{SITE_TITLE}}</h1>
-        <p>创建管理员账号，仅需一次</p>
+        <p>{{SITE_SUBTITLE}}</p>
       </div>
     </div>
 
-    <div class="alert" id="errBox"></div>
-    <form id="setupForm">
+    <div class="steps" aria-hidden="true"><span class="on"></span><span></span><span></span></div>
+
+    <div class="alert" id="errBox" role="alert" aria-live="polite"></div>
+    <form id="setupForm" novalidate>
       <div class="field">
         <label for="u">管理员用户名</label>
-        <input type="text" id="u" placeholder="例如 admin" required maxlength="32" autocomplete="username">
+        <input type="text" id="u" placeholder="例如 admin" required maxlength="32" autocomplete="username" autocapitalize="off" spellcheck="false">
       </div>
       <div class="field">
         <label for="p">登录密码</label>
-        <input type="password" id="p" placeholder="至少 6 位" required minlength="6" autocomplete="new-password">
+        <div class="control">
+          <input type="password" id="p" class="has-eye" placeholder="至少 6 位" required minlength="6" autocomplete="new-password">
+          <button class="eye" id="pToggle" type="button" tabindex="-1" aria-label="显示密码">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+          </button>
+        </div>
+        <div class="meter" id="meter" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="strength"><span>密码强度</span><b id="strengthText">—</b></div>
+        <ul class="req" id="reqList">
+          <li data-req="len">至少 6 位</li>
+          <li data-req="mix">字母与数字混合</li>
+          <li data-req="long">10 位以上更安全</li>
+          <li data-req="symbol">包含符号</li>
+        </ul>
       </div>
       <div class="field">
         <label for="p2">确认密码</label>
-        <input type="password" id="p2" placeholder="再次输入密码" required minlength="6" autocomplete="new-password">
+        <div class="control">
+          <input type="password" id="p2" class="has-eye" placeholder="再次输入密码" required minlength="6" autocomplete="new-password">
+          <button class="eye" id="p2Toggle" type="button" tabindex="-1" aria-label="显示密码">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+          </button>
+        </div>
       </div>
-      <button class="btn" id="submitBtn" type="submit">创建并进入</button>
+      <button class="btn" id="submitBtn" type="submit">
+        <span class="spinner" aria-hidden="true"></span>
+        <span id="submitText">创建并进入</span>
+      </button>
     </form>
 
     <div class="tips">
-      <h2>接下来可以做</h2>
+      <h2>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+        接下来可以做
+      </h2>
       <ul>
         <li>在「设置 → 安全」里填写 Turnstile 密钥，开启人机验证</li>
         <li>在「设置 → 外观」里修改站点名称与主题</li>
         <li>所有文件都存放在自动创建的 R2 存储桶中</li>
       </ul>
     </div>
+    <div class="foot">密码会加盐哈希后存储，不会保存明文</div>
   </div>
 <script>
 (function () {
+  'use strict';
   var form = document.getElementById('setupForm');
   var btn = document.getElementById('submitBtn');
+  var btnText = document.getElementById('submitText');
   var errBox = document.getElementById('errBox');
+  var userInput = document.getElementById('u');
+  var passInput = document.getElementById('p');
+  var pass2Input = document.getElementById('p2');
+  var meter = document.getElementById('meter');
+  var meterBars = Array.prototype.slice.call(meter.querySelectorAll('i'));
+  var strengthText = document.getElementById('strengthText');
+  var reqList = document.getElementById('reqList');
 
   function showErr(msg) { errBox.textContent = msg; errBox.classList.add('show'); }
+  function hideErr() { errBox.classList.remove('show'); errBox.textContent = ''; }
+  function setLoading(on) {
+    btn.disabled = on;
+    btn.classList.toggle('loading', on);
+    btnText.textContent = on ? '创建中…' : '创建并进入';
+  }
+
+  function bindEye(btnId, input) {
+    document.getElementById(btnId).addEventListener('click', function () {
+      var show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      this.setAttribute('aria-label', show ? '隐藏密码' : '显示密码');
+      input.focus();
+    });
+  }
+  bindEye('pToggle', passInput);
+  bindEye('p2Toggle', pass2Input);
+
+  function checks(v) {
+    return {
+      len: v.length >= 6,
+      mix: /[A-Za-z]/.test(v) && /\d/.test(v),
+      long: v.length >= 10,
+      symbol: /[^A-Za-z0-9]/.test(v)
+    };
+  }
+
+  function updateStrength() {
+    var v = passInput.value;
+    var c = checks(v);
+    Array.prototype.forEach.call(reqList.children, function (li) {
+      li.classList.toggle('ok', Boolean(c[li.getAttribute('data-req')]));
+    });
+    var score = 0;
+    if (v.length >= 6) score++;
+    if (v.length >= 10) score++;
+    if (c.mix) score++;
+    if (c.symbol || v.length >= 14) score++;
+    if (!v) score = 0;
+    var cls = score <= 1 ? 'on-weak' : (score <= 2 ? 'on-mid' : 'on-strong');
+    meterBars.forEach(function (bar, i) {
+      bar.className = i < score ? cls : '';
+    });
+    strengthText.textContent = !v ? '—' : (score <= 1 ? '弱' : (score <= 2 ? '中' : '强'));
+    strengthText.style.color = !v ? '' : (score <= 1 ? 'var(--danger)' : (score <= 2 ? 'var(--warn)' : 'var(--ok)'));
+
+    passInput.classList.toggle('invalid', Boolean(v) && v.length < 6);
+    passInput.classList.toggle('valid', v.length >= 6);
+    var v2 = pass2Input.value;
+    pass2Input.classList.toggle('invalid', Boolean(v2) && v2 !== v);
+    pass2Input.classList.toggle('valid', Boolean(v2) && v2 === v);
+  }
+
+  passInput.addEventListener('input', function () { hideErr(); updateStrength(); });
+  pass2Input.addEventListener('input', function () { hideErr(); updateStrength(); });
+  userInput.addEventListener('input', hideErr);
 
   form.addEventListener('submit', function (ev) {
     ev.preventDefault();
-    errBox.classList.remove('show');
+    hideErr();
 
-    var username = document.getElementById('u').value.trim();
-    var password = document.getElementById('p').value;
-    var confirm = document.getElementById('p2').value;
+    var username = userInput.value.trim();
+    var password = passInput.value;
+    var confirm = pass2Input.value;
 
-    if (!username) return showErr('请填写用户名');
-    if (password.length < 6) return showErr('密码至少 6 位');
-    if (password !== confirm) return showErr('两次输入的密码不一致');
+    if (!username) { showErr('请填写用户名'); userInput.focus(); return; }
+    if (password.length < 6) { showErr('密码至少 6 位'); passInput.focus(); return; }
+    if (password !== confirm) { showErr('两次输入的密码不一致'); pass2Input.focus(); return; }
 
-    btn.disabled = true;
-    btn.textContent = '创建中…';
+    setLoading(true);
 
     fetch('/api/setup', {
       method: 'POST',
@@ -133,14 +272,14 @@
         return;
       }
       showErr((r.data && r.data.message) || ('初始化失败（HTTP ' + r.status + '）'));
-      btn.disabled = false;
-      btn.textContent = '创建并进入';
+      setLoading(false);
     }).catch(function (e) {
       showErr('网络错误：' + (e && e.message ? e.message : e));
-      btn.disabled = false;
-      btn.textContent = '创建并进入';
+      setLoading(false);
     });
   });
+
+  userInput.focus();
 })();
 </script>
 </body>

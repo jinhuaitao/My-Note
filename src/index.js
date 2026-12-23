@@ -520,13 +520,17 @@ function renderLoginPage(ts, notice) {
 function renderSetupPage(ts) {
   return html(render(setupHtml, {
     SITE_TITLE: escapeHtml(ts.site.title),
+    SITE_SUBTITLE: escapeHtml(ts.site.subtitle),
   }));
 }
 
-function renderPasswordPage(token, errorText) {
+function renderPasswordPage(token, errorText, opts) {
+  const o = opts || {};
   return html(render(passwordHtml, {
     TOKEN: escapeHtml(token),
-    ERROR: errorText ? '<div class="notice">' + escapeHtml(errorText) + '</div>' : '',
+    SITE_TITLE: escapeHtml(o.siteTitle || 'Cloud Note'),
+    FILENAME: escapeHtml(o.filename || ''),
+    ERROR: errorText ? '<div class="notice" role="alert">' + escapeHtml(errorText) + '</div>' : '',
   }));
 }
 
@@ -582,7 +586,10 @@ function renderSharePage(code, filename, opts) {
     ? '<button class="btn" id="previewBtn" type="button">预览</button>'
     : '';
 
+  const share = options.share || null;
+
   return html(render(shareHtml, {
+    SITE_TITLE: escapeHtml(options.siteTitle || 'Cloud Note'),
     FILENAME: safeName,
     LANG: escapeHtml(detectLang(filename)),
     CODE: escapeHtml(code),
@@ -592,7 +599,12 @@ function renderSharePage(code, filename, opts) {
     PREVIEW_BUTTON: previewButton,
     PREVIEW_KIND: md ? 'markdown' : (htmlFile ? 'html' : ''),
     RAW_JSON: toScriptJson(code),
-    META_JSON: toScriptJson({ filename: filename, kind: md ? 'markdown' : (htmlFile ? 'html' : '') }),
+    META_JSON: toScriptJson({
+      filename: filename,
+      kind: md ? 'markdown' : (htmlFile ? 'html' : ''),
+      share: share,
+      siteTitle: options.siteTitle || 'Cloud Note',
+    }),
   }));
 }
 
@@ -851,6 +863,8 @@ async function handleTurnstileDiagnose(request, env) {
 async function handleShare(request, env, url, ctx) {
   const token = url.searchParams.get('k');
   const rawId = url.searchParams.get('id');
+  const settings = await getSettings(env);
+  const siteTitle = settings.site.title;
 
   // A. 管理员直接预览原始文件
   if (rawId) {
@@ -858,6 +872,7 @@ async function handleShare(request, env, url, ctx) {
     if (!auth.isAuthenticated) {
       return renderErrorPage('权限不足', '需要登录管理员账号才能直接预览原始文件。', 403);
     }
+    if (isSystemKey(rawId)) return renderErrorPage('文件不存在', '您请求的文件 ID 不存在。', 404);
     const obj = await env.MY_BUCKET.get(rawId);
     if (!obj) return renderErrorPage('文件不存在', '您请求的文件 ID 不存在。', 404);
     const text = await obj.text();
@@ -866,7 +881,7 @@ async function handleShare(request, env, url, ctx) {
         headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },
       });
     }
-    return renderSharePage(text, rawId, { isPublic: false });
+    return renderSharePage(text, rawId, { isPublic: false, siteTitle: siteTitle });
   }
 
   if (!token) return renderErrorPage('链接无效', '缺少必要的访问参数。', 400);
@@ -885,21 +900,34 @@ async function handleShare(request, env, url, ctx) {
 
   let unlocked = !info.password;
   let passwordError = '';
+  let passwordLocked = false;
   if (info.password) {
-    if (request.method === 'POST') {
+    // 密码尝试限流：同一 IP + 同一分享 15 分钟内失败 5 次锁定
+    const throttleKey = 'share_' + token + '_' + clientIp(request);
+    const throttle = await getThrottle(env, throttleKey);
+    if (throttle && throttle.until && throttle.until > Date.now()) {
+      const mins = Math.max(1, Math.ceil((throttle.until - Date.now()) / 60000));
+      passwordError = '密码尝试次数过多，请在 ' + mins + ' 分钟后重试。';
+      passwordLocked = true;
+    } else if (request.method === 'POST') {
       let form;
       try { form = await request.formData(); } catch (e) { form = null; }
       const input = form ? String(form.get('password') || '') : '';
       if (safeEqual(input, String(info.password))) {
         unlocked = true;
+        await clearThrottle(env, throttleKey);
       } else {
-        passwordError = '密码错误，请重新输入。';
+        const cur = await bumpThrottle(env, throttleKey);
+        passwordError = (cur && cur.count >= LOGIN_MAX_FAIL)
+          ? '密码尝试次数过多，请在 15 分钟后重试。'
+          : '密码错误，请重新输入。';
+        passwordLocked = Boolean(cur && cur.count >= LOGIN_MAX_FAIL);
       }
     }
   }
 
   if (!unlocked) {
-    return renderPasswordPage(token, passwordError);
+    return renderPasswordPage(token, passwordError, { siteTitle: siteTitle, filename: info.fileId });
   }
 
   const obj = await env.MY_BUCKET.get(info.fileId);
@@ -908,6 +936,7 @@ async function handleShare(request, env, url, ctx) {
   const text = await obj.text();
 
   // 访问计数（失败不影响返回）
+  const viewsAfter = (info.views || 0) + 1;
   ctx.waitUntil((async () => {
     try {
       const fresh = await getShareDB(env);
@@ -925,7 +954,18 @@ async function handleShare(request, env, url, ctx) {
     });
   }
 
-  return renderSharePage(text, info.fileId, { isPublic: true });
+  return renderSharePage(text, info.fileId, {
+    isPublic: true,
+    siteTitle: siteTitle,
+    share: {
+      expire: info.expire || null,
+      maxVisits: info.maxVisits || 0,
+      views: viewsAfter,
+      createdAt: info.created || 0,
+      hasPassword: Boolean(info.password),
+      maxFileSize: MAX_FILE_SIZE,
+    },
+  });
 }
 
 /* ==================== 受保护 API ==================== */
@@ -946,6 +986,7 @@ async function handleApi(request, env, url, auth, ctx) {
     if (path === '/api/get' && method === 'GET') {
       const id = url.searchParams.get('id');
       if (!id) return json({ error: 'invalid', message: '缺少文件 ID' }, 400);
+      if (isSystemKey(id)) return json({ error: 'invalid', message: '无法读取系统保留文件' }, 400);
       const obj = await env.MY_BUCKET.get(id);
       if (!obj) return json({ error: 'not_found', message: '文件不存在' }, 404);
       return json({ success: true, id: id, code: await obj.text() });

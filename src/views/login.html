@@ -3,13 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
 <title>登录 · {{SITE_TITLE}}</title>
 {{FAVICON}}
 <style>
   :root{
-    --bg:#08080c; --panel:rgba(22,22,30,.72); --border:rgba(255,255,255,.09);
-    --border-strong:rgba(255,255,255,.16); --text:#e8e8f0; --dim:#9a9aae; --mute:#63637a;
-    --accent:#7c5cff; --ok:#34d399; --warn:#fbbf24; --danger:#f87171;
+    --bg:#08080c; --panel:rgba(22,22,30,.74); --panel-2:rgba(255,255,255,.04);
+    --border:rgba(255,255,255,.09); --border-strong:rgba(255,255,255,.17);
+    --text:#e8e8f0; --dim:#9a9aae; --mute:#63637a;
+    --accent:#7c5cff; --accent-2:#6d4bf0; --ok:#34d399; --warn:#fbbf24; --danger:#f87171;
   }
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -17,60 +19,115 @@
     margin:0;display:flex;align-items:center;justify-content:center;padding:24px;
     background:var(--bg);color:var(--text);
     background-image:
-      radial-gradient(900px 520px at 50% -10%, rgba(124,92,255,.22), transparent 62%),
-      radial-gradient(700px 420px at 90% 100%, rgba(34,211,238,.10), transparent 60%);
+      radial-gradient(900px 520px at 50% -10%, rgba(124,92,255,.24), transparent 62%),
+      radial-gradient(700px 420px at 92% 104%, rgba(34,211,238,.10), transparent 60%);
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;
   }
   .card{
-    width:100%;max-width:392px;padding:38px 34px 30px;
-    background:var(--panel);border:1px solid var(--border);border-radius:20px;
-    backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
-    box-shadow:0 24px 60px rgba(0,0,0,.55);
+    position:relative;width:100%;max-width:400px;padding:36px 34px 26px;
+    background:var(--panel);border:1px solid var(--border);border-radius:22px;
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    box-shadow:0 28px 70px rgba(0,0,0,.58), inset 0 1px 0 rgba(255,255,255,.05);
+    overflow:hidden;
+  }
+  .card::before{
+    content:"";position:absolute;inset:0 0 auto;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(124,92,255,.75),rgba(34,211,238,.45),transparent);
   }
   .brand{display:flex;align-items:center;gap:12px;margin-bottom:26px}
   .brand-mark{
-    width:42px;height:42px;border-radius:13px;flex:none;display:flex;align-items:center;justify-content:center;
-    background:linear-gradient(135deg,#7c5cff,#4b32c3);box-shadow:0 8px 20px rgba(124,92,255,.35);color:#fff;
+    width:44px;height:44px;border-radius:13px;flex:none;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,#7c5cff,#4b32c3);box-shadow:0 10px 24px rgba(124,92,255,.38);color:#fff;
   }
-  .brand-text h1{font-size:16px;margin:0;font-weight:600;letter-spacing:.2px}
-  .brand-text p{margin:3px 0 0;font-size:12px;color:var(--mute)}
-  label{display:block;font-size:12px;color:var(--dim);margin:0 0 7px}
+  .brand-text{min-width:0}
+  .brand-text h1{font-size:16px;margin:0;font-weight:650;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brand-text p{margin:4px 0 0;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  label{display:block;font-size:12px;color:var(--dim);margin:0 0 7px;font-weight:500}
   .field{margin-bottom:15px}
+  .control{position:relative}
   input[type=text],input[type=password]{
     width:100%;padding:12px 14px;border-radius:11px;font-size:14px;font-family:inherit;
     background:rgba(255,255,255,.05);border:1px solid var(--border);color:#fff;outline:none;
     transition:border-color .18s ease, background .18s ease, box-shadow .18s ease;
   }
+  input[type=text]::placeholder,input[type=password]::placeholder{color:#55556b}
   input[type=text]:focus,input[type=password]:focus{
-    border-color:var(--accent);background:rgba(255,255,255,.08);box-shadow:0 0 0 3px rgba(124,92,255,.14);
+    border-color:var(--accent);background:rgba(255,255,255,.08);box-shadow:0 0 0 3px rgba(124,92,255,.15);
   }
+  input.has-eye{padding-right:44px}
+  .eye{
+    position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;
+    display:flex;align-items:center;justify-content:center;border:none;background:transparent;
+    color:var(--mute);cursor:pointer;border-radius:9px;transition:color .16s ease, background .16s ease;
+  }
+  .eye:hover{color:var(--text);background:rgba(255,255,255,.07)}
+  .eye svg{pointer-events:none}
+  .caps{
+    display:none;margin-top:7px;font-size:11.5px;color:var(--warn);align-items:center;gap:5px;
+  }
+  .caps.show{display:flex}
   .btn{
     width:100%;margin-top:6px;padding:13px;border-radius:11px;border:none;cursor:pointer;
     background:linear-gradient(135deg,#7c5cff,#6d4bf0);color:#fff;font-size:14px;font-weight:600;
-    font-family:inherit;transition:transform .18s ease, box-shadow .18s ease, opacity .18s ease;
+    font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px;
+    transition:transform .18s ease, box-shadow .18s ease, opacity .18s ease;
   }
-  .btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 10px 26px rgba(124,92,255,.36)}
-  .btn:disabled{opacity:.6;cursor:default}
-  .row{display:flex;align-items:center;justify-content:space-between;margin-top:16px;font-size:12px;color:var(--mute)}
-  .link{color:var(--dim);cursor:pointer;text-decoration:none;border-bottom:1px dashed rgba(255,255,255,.18);padding-bottom:1px}
-  .link:hover{color:#fff}
-  #tsBox{margin:16px 0 4px;display:flex;justify-content:center;min-height:0}
+  .btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 12px 28px rgba(124,92,255,.38)}
+  .btn:active:not(:disabled){transform:translateY(0)}
+  .btn:disabled{opacity:.65;cursor:default}
+  .spinner{
+    width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.35);
+    border-top-color:#fff;animation:spin .7s linear infinite;display:none;
+  }
+  .btn.loading .spinner{display:block}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;font-size:12px;color:var(--mute)}
+  .remember{display:inline-flex;align-items:center;gap:7px;cursor:pointer;user-select:none;color:var(--dim)}
+  .remember input{accent-color:var(--accent);margin:0}
+  .link{color:var(--dim);cursor:pointer;text-decoration:none;border-bottom:1px dashed rgba(255,255,255,.2);padding-bottom:1px;background:none;border-top:0;border-left:0;border-right:0;font-family:inherit;font-size:12px}
+  .link:hover{color:#fff;border-bottom-color:rgba(255,255,255,.5)}
+  #tsBox{margin:14px 0 4px;display:flex;justify-content:center;min-height:0}
   #tsBox:empty{margin:0}
   .alert{
-    margin-bottom:16px;padding:11px 14px;border-radius:11px;font-size:12.5px;line-height:1.65;
+    margin-bottom:14px;padding:11px 14px;border-radius:11px;font-size:12.5px;line-height:1.65;
     display:none;white-space:pre-wrap;word-break:break-word;
   }
-  .alert.show{display:block}
+  .alert.show{display:block;animation:pop .2s ease}
+  @keyframes pop{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
   .alert.error{background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.28);color:#fca5a5}
   .alert.warn{background:rgba(251,191,36,.10);border:1px solid rgba(251,191,36,.28);color:#fcd34d}
   .alert.info{background:rgba(124,92,255,.12);border:1px solid rgba(124,92,255,.3);color:#c4b5fd}
   .codes{display:block;margin-top:6px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;opacity:.8}
-  .diag{margin-top:14px;font-size:12px;line-height:1.7;color:var(--dim);display:none;white-space:pre-wrap}
-  .diag.show{display:block}
-  .foot{margin-top:22px;text-align:center;font-size:11px;color:#4c4c60}
   .notice{
-    margin-bottom:16px;padding:10px 14px;border-radius:11px;font-size:12.5px;
+    margin-bottom:16px;padding:10px 14px;border-radius:11px;font-size:12.5px;line-height:1.6;
     background:rgba(124,92,255,.1);border:1px solid rgba(124,92,255,.25);color:#c4b5fd;
+  }
+  .diag{
+    margin-top:14px;padding:0 14px;max-height:0;overflow:hidden;opacity:0;
+    border-radius:12px;background:var(--panel-2);border:1px solid transparent;
+    transition:max-height .28s ease, opacity .2s ease, padding .28s ease, border-color .2s ease;
+    font-size:12px;line-height:1.7;color:var(--dim);
+  }
+  .diag.show{max-height:460px;opacity:1;padding:14px;border-color:var(--border)}
+  .diag-title{display:flex;align-items:center;gap:7px;font-weight:600;color:var(--text);margin-bottom:10px;font-size:12.5px}
+  .diag-title .dot{width:7px;height:7px;border-radius:50%;background:var(--mute);flex:none}
+  .diag-title .dot.ok{background:var(--ok);box-shadow:0 0 0 3px rgba(52,211,153,.16)}
+  .diag-title .dot.warn{background:var(--warn);box-shadow:0 0 0 3px rgba(251,191,36,.16)}
+  .diag-title .dot.err{background:var(--danger);box-shadow:0 0 0 3px rgba(248,113,113,.16)}
+  .diag-grid{display:grid;grid-template-columns:78px 1fr;gap:4px 10px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px}
+  .diag-grid .k{color:var(--mute)}
+  .diag-grid .v{color:var(--dim);word-break:break-all}
+  .diag-advice{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);color:var(--dim);font-size:11.5px;line-height:1.75}
+  .diag-advice div{margin:3px 0}
+  .foot{margin-top:20px;display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#4c4c60;gap:10px}
+  .foot .ver{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  @media (max-width:420px){
+    body{padding:14px}
+    .card{padding:30px 22px 22px;border-radius:18px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
   }
 </style>
 </head>
@@ -90,45 +147,74 @@
     </div>
 
     {{NOTICE}}
-    <div class="alert error" id="alertError"></div>
-    <div class="alert warn" id="alertWarn"></div>
+    <div class="alert error" id="alertError" role="alert" aria-live="polite"></div>
+    <div class="alert warn" id="alertWarn" role="status"></div>
 
-    <form id="loginForm" autocomplete="on">
+    <form id="loginForm" autocomplete="on" novalidate>
       <div class="field">
         <label for="u">用户名</label>
-        <input type="text" id="u" name="username" placeholder="请输入用户名" required autocomplete="username">
+        <input type="text" id="u" name="username" placeholder="请输入用户名" required autocomplete="username" autocapitalize="off" spellcheck="false">
       </div>
       <div class="field">
         <label for="p">密码</label>
-        <input type="password" id="p" name="password" placeholder="请输入密码" required autocomplete="current-password">
+        <div class="control">
+          <input type="password" id="p" name="password" class="has-eye" placeholder="请输入密码" required autocomplete="current-password">
+          <button class="eye" id="pToggle" type="button" tabindex="-1" aria-label="显示密码" title="显示 / 隐藏密码">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+          </button>
+        </div>
+        <div class="caps" id="capsHint">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4L3 13h5v6h8v-6h5z"></path></svg>
+          大写锁定已开启
+        </div>
       </div>
       <div id="tsBox"></div>
-      <button class="btn" id="submitBtn" type="submit">登 录</button>
+      <button class="btn" id="submitBtn" type="submit">
+        <span class="spinner" aria-hidden="true"></span>
+        <span id="submitText">登 录</span>
+      </button>
     </form>
 
     <div class="row">
-      <a class="link" id="diagLink">人机验证自检</a>
-      <span id="tsState"></span>
+      <label class="remember"><input type="checkbox" id="rememberUser"> 记住用户名</label>
+      <button class="link" id="diagLink" type="button">人机验证自检</button>
     </div>
-    <div class="diag" id="diagOut"></div>
-    <div class="foot">Cloudflare Workers · R2 存储</div>
+    <div class="row" style="margin-top:8px;justify-content:flex-start">
+      <span id="tsState" style="font-size:11px;color:var(--mute)"></span>
+    </div>
+    <div class="diag" id="diagOut" aria-live="polite"></div>
+
+    <div class="foot">
+      <span>Cloudflare Workers · R2 存储</span>
+      <span class="ver" id="verText"></span>
+    </div>
   </div>
 
 <script id="bootData" type="application/json">{{BOOT}}</script>
 <script>
 (function () {
-  var BOOT = JSON.parse(document.getElementById('bootData').textContent || '{}');
-  var TS = (BOOT && BOOT.turnstile) || { enabled: false, siteKey: '' };
+  'use strict';
+  var BOOT = {};
+  try { BOOT = JSON.parse(document.getElementById('bootData').textContent || '{}') || {}; } catch (e) {}
+  var TS = BOOT.turnstile || { enabled: false, siteKey: '' };
   var form = document.getElementById('loginForm');
   var btn = document.getElementById('submitBtn');
+  var btnText = document.getElementById('submitText');
   var errBox = document.getElementById('alertError');
   var warnBox = document.getElementById('alertWarn');
   var tsBox = document.getElementById('tsBox');
   var tsState = document.getElementById('tsState');
+  var userInput = document.getElementById('u');
+  var passInput = document.getElementById('p');
+  var capsHint = document.getElementById('capsHint');
+  var remember = document.getElementById('rememberUser');
   var tsWidgetId = null;
   var tsTimer = null;
   var submitting = false;
 
+  document.getElementById('verText').textContent = BOOT.version ? ('v' + BOOT.version) : '';
+
+  /* ---------- 提示 ---------- */
   function showErr(msg, codes) {
     errBox.textContent = msg || '';
     if (codes && codes.length) {
@@ -140,7 +226,39 @@
     errBox.classList.add('show');
   }
   function hideErr() { errBox.classList.remove('show'); errBox.textContent = ''; }
-  function showWarn(msg) { warnBox.textContent = msg; warnBox.classList.add('show'); }
+  function showWarn(msg) { warnBox.textContent = msg || ''; warnBox.classList.toggle('show', Boolean(msg)); }
+  function setLoading(on) {
+    submitting = on;
+    btn.disabled = on;
+    btn.classList.toggle('loading', on);
+    btnText.textContent = on ? '登录中…' : '登 录';
+  }
+
+  /* ---------- 记住用户名 / 密码可见 / 大写锁定 ---------- */
+  try {
+    var saved = localStorage.getItem('np_remember_user');
+    if (saved) { userInput.value = saved; remember.checked = true; }
+  } catch (e) {}
+
+  document.getElementById('pToggle').addEventListener('click', function () {
+    var show = passInput.type === 'password';
+    passInput.type = show ? 'text' : 'password';
+    this.setAttribute('aria-label', show ? '隐藏密码' : '显示密码');
+    passInput.focus();
+  });
+
+  passInput.addEventListener('keyup', function (e) {
+    var on = false;
+    try { on = e.getModifierState && e.getModifierState('CapsLock'); } catch (err) {}
+    capsHint.classList.toggle('show', Boolean(on));
+  });
+  passInput.addEventListener('blur', function () { capsHint.classList.remove('show'); });
+
+  [userInput, passInput].forEach(function (el) {
+    el.addEventListener('input', function () {
+      if (errBox.classList.contains('show')) hideErr();
+    });
+  });
 
   /* ---------- Turnstile ---------- */
   var TS_HINTS = {
@@ -190,7 +308,6 @@
     s.async = true;
     s.defer = true;
     document.head.appendChild(s);
-    // 兜底：脚本被广告拦截插件 / CSP 干掉时 onload 永不触发
     tsTimer = setTimeout(function () {
       if (!window.turnstile) {
         showErr('验证码脚本未能加载。请检查是否被广告拦截插件拦截，或尝试强制刷新页面。');
@@ -206,7 +323,12 @@
     ev.preventDefault();
     if (submitting) return;
     hideErr();
-    warnBox.classList.remove('show');
+    showWarn('');
+
+    var username = userInput.value.trim();
+    var password = passInput.value;
+    if (!username) { showErr('请输入用户名'); userInput.focus(); return; }
+    if (!password) { showErr('请输入密码'); passInput.focus(); return; }
 
     var token = null;
     if (TS.enabled && TS.siteKey) {
@@ -219,18 +341,17 @@
       }
     }
 
-    submitting = true;
-    btn.disabled = true;
-    btn.textContent = '登录中…';
+    try {
+      if (remember.checked) localStorage.setItem('np_remember_user', username);
+      else localStorage.removeItem('np_remember_user');
+    } catch (e) {}
+
+    setLoading(true);
 
     fetch('/api/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        username: document.getElementById('u').value,
-        password: document.getElementById('p').value,
-        turnstileToken: token
-      })
+      body: JSON.stringify({ username: username, password: password, turnstileToken: token })
     }).then(function (res) {
       return res.json().catch(function () { return { message: '服务端返回了非 JSON 内容（HTTP ' + res.status + '）' }; })
         .then(function (data) { return { status: res.status, data: data }; });
@@ -244,40 +365,73 @@
       }
       showErr((r.data && r.data.message) || ('登录失败（HTTP ' + r.status + '）'), (r.data && r.data.codes) || []);
       if (window.turnstile && tsWidgetId !== null) { try { window.turnstile.reset(tsWidgetId); } catch (e) {} }
-      submitting = false;
-      btn.disabled = false;
-      btn.textContent = '登 录';
+      setLoading(false);
     }).catch(function (e) {
       showErr('网络错误：' + (e && e.message ? e.message : e));
-      submitting = false;
-      btn.disabled = false;
-      btn.textContent = '登 录';
+      if (window.turnstile && tsWidgetId !== null) { try { window.turnstile.reset(tsWidgetId); } catch (e2) {} }
+      setLoading(false);
     });
   });
 
   /* ---------- 自检 ---------- */
   var diagOut = document.getElementById('diagOut');
-  document.getElementById('diagLink').addEventListener('click', function () {
+  var diagLink = document.getElementById('diagLink');
+  function conclusionMeta(c) {
+    if (c === 'secret-ok') return { text: 'Secret Key 有效', cls: 'ok' };
+    if (c === 'not-configured') return { text: '尚未配置人机验证', cls: 'warn' };
+    if (c === 'emergency-off') return { text: '破窗开关已开启', cls: 'warn' };
+    if (c === 'secret-invalid') return { text: 'Secret Key 无效', cls: 'err' };
+    if (c === 'unreachable') return { text: '无法连接校验服务', cls: 'warn' };
+    return { text: c || '未知结论', cls: '' };
+  }
+  function renderDiag(d) {
+    diagOut.textContent = '';
+    var meta = conclusionMeta(d.conclusion);
+    var title = document.createElement('div');
+    title.className = 'diag-title';
+    var dot = document.createElement('span');
+    dot.className = 'dot ' + meta.cls;
+    title.appendChild(dot);
+    title.appendChild(document.createTextNode('自检结果：' + meta.text));
+    diagOut.appendChild(title);
+
+    var grid = document.createElement('div');
+    grid.className = 'diag-grid';
+    function addRow(k, v) {
+      var kk = document.createElement('div'); kk.className = 'k'; kk.textContent = k;
+      var vv = document.createElement('div'); vv.className = 'v'; vv.textContent = v || '—';
+      grid.appendChild(kk); grid.appendChild(vv);
+    }
+    addRow('当前域名', d.host);
+    addRow('配置来源', d.source + '　模式：' + d.mode);
+    addRow('Site Key', d.siteKeyMasked || '（未配置）');
+    addRow('Secret Key', d.secretKeyMasked || '（未配置）');
+    if (d.serverCodes && d.serverCodes.length) addRow('服务端错误码', d.serverCodes.join(', '));
+    diagOut.appendChild(grid);
+
+    if (d.advice && d.advice.length) {
+      var advice = document.createElement('div');
+      advice.className = 'diag-advice';
+      d.advice.forEach(function (a) {
+        var line = document.createElement('div');
+        line.textContent = '· ' + a;
+        advice.appendChild(line);
+      });
+      diagOut.appendChild(advice);
+    }
+    diagOut.classList.add('show');
+  }
+  diagLink.addEventListener('click', function () {
     diagOut.classList.add('show');
     diagOut.textContent = '正在自检…';
     fetch('/api/turnstile/diagnose').then(function (r) { return r.json(); }).then(function (d) {
-      var lines = [];
-      lines.push('结论：' + (d.conclusion || 'unknown'));
-      lines.push('当前域名：' + (d.host || '-'));
-      lines.push('配置来源：' + (d.source || '-') + '   模式：' + (d.mode || '-'));
-      lines.push('Site Key：' + (d.siteKeyMasked || '（未配置）'));
-      lines.push('Secret Key：' + (d.secretKeyMasked || '（未配置）'));
-      if (d.serverCodes && d.serverCodes.length) lines.push('服务端错误码：' + d.serverCodes.join(', '));
-      if (d.advice && d.advice.length) {
-        lines.push('');
-        lines.push('建议：');
-        for (var i = 0; i < d.advice.length; i++) lines.push('· ' + d.advice[i]);
-      }
-      diagOut.textContent = lines.join('\n');
+      renderDiag(d || {});
     }).catch(function (e) {
       diagOut.textContent = '自检失败：' + (e && e.message ? e.message : e);
     });
   });
+
+  if (userInput.value) passInput.focus(); else userInput.focus();
 })();
 </script>
 </body>
