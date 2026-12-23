@@ -465,7 +465,10 @@ function pruneShares(db) {
     const info = db[token];
     if (!info || typeof info !== 'object') { delete db[token]; changed = true; continue; }
     if (info.expire && info.expire < now) { delete db[token]; changed = true; continue; }
-    list.push(Object.assign({ token: token }, info));
+    const item = Object.assign({ token: token }, info);
+    delete item.password;
+    item.hasPassword = Boolean(info.password);
+    list.push(item);
   }
   return [list, changed];
 }
@@ -1283,10 +1286,17 @@ async function handleApi(request, env, url, auth, ctx) {
 
       // 改密后吊销其它会话（保留当前这一个）
       const keep = auth.token;
+      const keepKey = PREFIX_SESS + keep;
       try {
         const listed = await env.MY_BUCKET.list({ prefix: PREFIX_SESS, limit: 1000 });
-        const toDelete = listed.objects.map((o) => o.key).filter((k) => k !== PREFIX_SESS + keep);
+        const toDelete = listed.objects.map((o) => o.key).filter((k) => k !== keepKey);
         if (toDelete.length) await env.MY_BUCKET.delete(toDelete);
+        // 若同时改了用户名，当前会话里记录的用户名也要同步，否则会被 checkAuth 判为失效
+        const current = await r2json(env, keepKey);
+        if (current && current.u !== username) {
+          current.u = username;
+          await r2put(env, keepKey, JSON.stringify(current), 'application/json');
+        }
       } catch (e) { console.warn('revoke sessions failed', e); }
 
       return json({ success: true, username: username, message: '密码已更新，其它设备上的登录已失效。' });

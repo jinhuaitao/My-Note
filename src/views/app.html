@@ -2434,8 +2434,8 @@
     var now = Date.now();
     return S.shares.filter(function (s) {
       if (term && (s.fileId || '').toLowerCase().indexOf(term) === -1 && (s.token || '').toLowerCase().indexOf(term) === -1) return false;
-      if (filter === 'public' && s.password) return false;
-      if (filter === 'password' && !s.password) return false;
+      if (filter === 'public' && s.hasPassword) return false;
+      if (filter === 'password' && !s.hasPassword) return false;
       if (filter === 'limit' && !(s.maxVisits > 0)) return false;
       if (filter === 'expiring' && !(s.expire && s.expire > now && s.expire - now <= 3600000)) return false;
       return true;
@@ -2501,12 +2501,13 @@
       renderShares();
     });
 
+    var hasPwd = Boolean(s.hasPassword || s.password);
     var badges = h('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;margin-top:6px' });
     badges.appendChild(h('span', {
-      class: 'chip ' + (s.password ? 'warn' : 'ok'),
-      html: svg(s.password ? 'lock' : 'globe', 11) + '<span></span>'
+      class: 'chip ' + (hasPwd ? 'warn' : 'ok'),
+      html: svg(hasPwd ? 'lock' : 'globe', 11) + '<span></span>'
     }));
-    badges.lastChild.lastChild.textContent = s.password ? '密码保护' : '公开访问';
+    badges.lastChild.lastChild.textContent = hasPwd ? '密码保护' : '公开访问';
     if (limitReached) {
       badges.appendChild(h('span', { class: 'chip warn', text: '已达访问上限' }));
     } else if (s.expire) {
